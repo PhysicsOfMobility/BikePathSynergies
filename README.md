@@ -56,5 +56,5 @@ which auto-activate the project and enable local path handling from [DrWatson](h
 
 
 ## Data Licenses
-The demand data is extracted from Kontur population data sets for Germany and the USA, distributed under Creative Commons Attribution International (CC BY).
-The graphs are heavily based on OpenStreetMap (OSM) data licensed under Open Data Commons Open Database License (ODbL).
+The demand data is extracted from Kontur population data sets for [Germany](https://data.humdata.org/dataset/kontur-population-germany) and the [USA](https://data.humdata.org/dataset/kontur-population-united-states-of-america), distributed under [Creative Commons Attribution International (CC BY) license](https://creativecommons.org/licenses/by/4.0).
+The graphs are heavily based on OpenStreetMap (OSM) data distributed under [Open Data Commons Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1.0/).
