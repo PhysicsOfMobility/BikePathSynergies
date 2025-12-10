@@ -27,17 +27,12 @@ All commands assume you are in the project folder.
 1. Run the simulations for the small example network (example), Hamburg (hh) and Manhattan (ny)
    ```bash
    julia scripts/example.jl
-   julia scripts/hh.jl
-   julia scripts/ny.jl
    ```
    If you want to make use of parallelizing parts of the calculations, specify the number of threads (e.g. 8) available to julia.
    ```bash
-   julia --threads 8 scripts/hh.jl
+   julia --threads 8 scripts/example.jl
    ```
-   The calculations for Hamburg and Manhattan can take several hours and benefit from multithreading.
-3. Figures and other evaluation can now be generated in the Jupyter notebook `plots_and_evaluation.ipynb` in the `notebooks` folder. The Jupyter server should be started from inside the python vev. The plots will be saved in the `plots` folder.
-
-The notebooks for Copenhagen cannot be executed as most of the data is not publicly accessible. 
+3. Figures and other evaluation can now be generated in the Jupyter notebook `example.ipynb` in the `notebooks` folder. The Jupyter server should be started from inside the python vev. The plots will be saved in the `plots` folder.
 
 ### DrWatson
 You may notice that the julia script start with the commands:
