@@ -47,8 +47,10 @@ function set_utility_rates!(fg, g, base_utility, st_utility_rates, bp_modifiers,
     fg
 end
 
+"""
+Creates experiment file that includes all relevant data file paths and cyclists with their utility rates.
+"""
 function create_experiment_file(save, city, graph_file::Vector{String}, trips_file::Vector{String}, output_file::Vector{String}, log_file::Vector{String}, mode::String, base_utility_rate::Float64, st_utility_rates::Dict{Symbol,Float64}, bp_modifiers::Dict{Symbol,Float64}, bp_utility_change::Dict{Symbol,Float64}, slope_utility_rate::Dict{Symbol,Float64})
-
     if mode == "opt"
         buildup = false
         exinf = true
