@@ -51,13 +51,12 @@ for mode in modes
     @info "Flow and derivative calculation started using $(Threads.nthreads()) threads for mode $mode."
 
     result = flows_and_derivatives(fg, trips; tol_flow=cut_off_flow, tol_der=cut_off_der, starttime=start_time)
-    result, cycle_matrices = flows_and_derivatives_series(fg, trips; tol_flow=cut_off_flow, tol_der=cut_off_der, starttime=start_time)
     save_result(result, experiment, mode)
 
     @info "Flow and derivative calculation finisehd after $(canonicalize(round(now()-start_time, Dates.Second(1)))) for mode $mode."
 end
 
-delta_u_range = 2.2:0.05:1.95
+delta_u_range = -2.2:0.05:1.95
 
 for (idx, du) in enumerate(delta_u_range)
     save_name_idx = "$(load_name)_$(idx)"
