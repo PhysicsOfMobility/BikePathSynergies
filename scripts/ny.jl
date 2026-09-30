@@ -11,7 +11,7 @@ city = "Manhattan"
 load_name = "ny"
 save_name = "ny"
 
-mode = "opt" # "base" "now" "opt"
+mode = "base" # "base" "now" "opt"
 
 bb_modes = ["fo", "syn", "util"]
 bb_lens = [22, 50, 75, 110, 150, 190]
@@ -56,7 +56,7 @@ fg, trips, g = load_and_transform_bpn_data(experiment_file)
 
 start_time = now()
 @info "Flow and derivative calculation started using $(Threads.nthreads()) threads for mode $mode."
-result = flows_and_derivatives(fg, trips; tol_flow=cut_off_flow, tol_der=cut_off_der, starttime=start_time)
+result = flows_and_utility_derivatives(fg, trips; tol_flow=cut_off_flow, tol_der=cut_off_der, starttime=start_time)
 save_result(result, experiment, mode)
 @info "Flow and derivative calculation finisehd after $(canonicalize(round(now()-start_time, Dates.Second(1)))) for mode $mode."
 
@@ -85,7 +85,7 @@ for bb_mode in bb_modes
 
         start_time_bb = now()
         @info "Flow and derivative calculation started using $(Threads.nthreads()) threads for $(bb_mode) back bone with length $(bb_len)."
-        result_bb = flows_and_derivatives(fg_bb, trips_bb; tol_flow=cut_off_flow, tol_der=cut_off_der, starttime=start_time_bb)
+        result_bb = flows_and_utility_derivatives(fg_bb, trips_bb; tol_flow=cut_off_flow, tol_der=cut_off_der, starttime=start_time_bb)
         save_result(result_bb, experiment_bb, "now")
         @info "Flow and derivative calculation finisehd after $(canonicalize(round(now()-start_time_bb, Dates.Second(1)))) for $(bb_mode) back bone with length $(bb_len)."
     end
