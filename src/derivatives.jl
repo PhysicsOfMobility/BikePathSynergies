@@ -187,40 +187,6 @@ function total_utility_so_derivative(g, flows, fo_derivs, so_derivs, m)
     $(@.((g.lengths * (g.utility_rates - log(1 + flows))))' * so_derivs)'
 end
 
-function flow_est_boundary(flow, fo_deriv, util_rate_change)
-    alpha = flow ./ (fo_deriv .* util_rate_change)
-    alpha = minimum(alpha[alpha .> 0])
-    return flow + fo_deriv .* (alpha * util_rate_change)
-end
-
-function full_trip_utility_derivative_boundary(g, rc::ReducedCycles, flow, trip; tol_flow=1e-4, tol_util_change=1e-6)
-    fo_der = edge_derivatives(rc)
-    fo_der_padded = pad_derivatives_to_original_size(fo_der, g, rc)
-
-    for edge_rc in 1:ne(rc.g)
-        edge = rc.new2old[edge_rc]
-        flow_est = flow + fo_der_padded[:, edge] .* g.utility_rates_change[edge]
-        droptol!(flow_est, tol_flow)
-        
-        while !(all(>=(0), flow_est))
-            flow_est_edge = flow_est_boundary(flow, fo_der_padded[:, edge], g.utility_rates_change[edge])
-            rc_est = oriented_cycle_matrix(g, flow_est, tol=tol_flow)
-
-            fo_der = edge_derivatives(rc_est)
-            fo_der_padded = pad_derivatives_to_original_size(fo_der, g, rc_est)
-
-            flow_est = flow + fo_der_padded[:, edge] .* g.utility_rates_change[edge]
-        end
-    end
-
-    util_change_fo = total_utility_fo_derivative(g, flow, fo_der_padded) .* g.utility_rates_change * trip.number_of_users
-    droptol!(util_change_fo, tol_util_change)
-
-    util_change_so = so_trip_utility_derivative(g, rc, flow, trip, fo_der, fo_der_padded; tol_util_change=tol_util_change)
-
-    return util_change_fo, util_change_so
-end
-
 """
 Total first and second order estimation of the change in the perturbed utility with respect to a change of utility rate on all edges of `g` for a single trip `trip`.
 Returns a tuple (vector, vector, matrix) of the first order contributions, second order contributions for upgradeing a single edge, and the synergies when upgrading two edges.

@@ -43,7 +43,7 @@ export total_cost_fo_derivative, total_utility_fo_derivative, total_cost_so_deri
 
 include("combined_calculations.jl")
 export CalculationResult
-export flows, derivatives, flows_and_derivatives, flows_and_derivatives_series
+export flows, flow_derivatives, utility_derivatives, flows_and_utility_derivatives, flows_and_derivatives
 
 include("io.jl")
 export load_and_transform_bpn_data, load_unit_flows, save_result

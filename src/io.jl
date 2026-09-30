@@ -73,13 +73,55 @@ function save_result(result::CompleteCalculationResult, experiment, mode)
     open(joinpath(folder, "$(save_name)_edge_mapping_$(mode).json"), "w") do f
         JSON.print(f, result.id2edge)
     end
-    open(joinpath(folder, "$(save_name)_utility_$(mode).json"), "w") do f
-        JSON.print(f, Dict("utility" => result.utility, "utility_gain_fo" => sum(result.utility_fo_estimation), "utility_gain_so_self_syn" => sum(result.utility_so_self_syn_estimation), "utility_gain_so_cross_syn" => sum(util_so_cross_syn_edge)))
-    end
+
     open(joinpath(folder, "$(save_name)_flows_$(mode).json"), "w") do f
         JSON.print(f, Dict(v => result.flows[k] for (k, v) in result.id2edge if result.flows[k] > 0.0))
     end
     CSV.write(joinpath(folder, "$(save_name)_unit_flows_$(mode).csv.gz"), DataFrame(result.unit_flows, :auto), header=false, compress=true)
+    CSV.write(joinpath(folder, "$(save_name)_flow_deriv_fo_$(mode).csv.gz"), DataFrame(result.flows_fo_der, :auto), header=false, compress=true)
+    inds_so = findall(abs.(result.flows_so_der) .> 0)
+    open(joinpath(folder, "$(save_name)_flow_deriv_so_$(mode).json"), "w") do f
+        JSON.print(f, Dict(Tuple(idx) => result.flows_so_der[idx] for idx in inds_so))
+    end
+
+    open(joinpath(folder, "$(save_name)_utility_$(mode).json"), "w") do f
+        JSON.print(f, Dict("utility" => result.utility, "utility_gain_fo" => sum(result.utility_fo_estimation), "utility_gain_so_self_syn" => sum(result.utility_so_self_syn_estimation), "utility_gain_so_cross_syn" => sum(util_so_cross_syn_edge)))
+    end
+    open(joinpath(folder, "$(save_name)_util_change_fo_$(mode).json"), "w") do f
+        JSON.print(f, Dict(v => result.utility_fo_estimation[k] for (k, v) in result.id2edge if abs(result.utility_fo_estimation[k]) > 0.0))
+    end
+    open(joinpath(folder, "$(save_name)_util_change_so_self_syn_$(mode).json"), "w") do f
+        JSON.print(f, Dict(v => result.utility_so_self_syn_estimation[k] for (k, v) in result.id2edge if abs(result.utility_so_self_syn_estimation[k]) > 0.0))
+    end
+    CSV.write(joinpath(folder, "$(save_name)_util_change_so_cross_syn_$(mode).csv.gz"), DataFrame(result.utility_so_cross_syn_estimation, :auto), header=false, compress=true)
+    open(joinpath(folder, "$(save_name)_util_change_so_cross_syn_edge_$(mode).json"), "w") do f
+        JSON.print(f, Dict(v => util_so_cross_syn_edge[k] for (k, v) in result.id2edge if abs(util_so_cross_syn_edge[k]) > 0.0))
+    end
+    @info "Results saved to '$(folder)'."
+end
+
+function save_result(result::FlowAndUtilityDerivativeCalculationResult, experiment, mode)
+    @info "Saving results ..."
+
+    folder = output_folder(experiment)
+    save_name = experiment.save
+
+    mkpath(folder)
+
+    util_so_cross_syn_edge = sum(result.utility_so_cross_syn_estimation, dims=2)
+
+    open(joinpath(folder, "$(save_name)_edge_mapping_$(mode).json"), "w") do f
+        JSON.print(f, result.id2edge)
+    end
+
+    open(joinpath(folder, "$(save_name)_flows_$(mode).json"), "w") do f
+        JSON.print(f, Dict(v => result.flows[k] for (k, v) in result.id2edge if result.flows[k] > 0.0))
+    end
+    CSV.write(joinpath(folder, "$(save_name)_unit_flows_$(mode).csv.gz"), DataFrame(result.unit_flows, :auto), header=false, compress=true)
+    
+    open(joinpath(folder, "$(save_name)_utility_$(mode).json"), "w") do f
+        JSON.print(f, Dict("utility" => result.utility, "utility_gain_fo" => sum(result.utility_fo_estimation), "utility_gain_so_self_syn" => sum(result.utility_so_self_syn_estimation), "utility_gain_so_cross_syn" => sum(util_so_cross_syn_edge)))
+    end
     open(joinpath(folder, "$(save_name)_util_change_fo_$(mode).json"), "w") do f
         JSON.print(f, Dict(v => result.utility_fo_estimation[k] for (k, v) in result.id2edge if abs(result.utility_fo_estimation[k]) > 0.0))
     end
@@ -104,17 +146,17 @@ function save_result(result::FlowCalculationResult, experiment, mode)
     open(joinpath(folder, "$(save_name)_edge_mapping_flow_$(mode).json"), "w") do f
         JSON.print(f, result.id2edge)
     end
-    open(joinpath(folder, "$(save_name)_utility_$(mode).json"), "w") do f
-        JSON.print(f, Dict("utility" => result.utility))
-    end
     open(joinpath(folder, "$(save_name)_flows_$(mode).json"), "w") do f
         JSON.print(f, Dict(v => result.flows[k] for (k, v) in result.id2edge if result.flows[k] > 0.0))
     end
     CSV.write(joinpath(folder, "$(save_name)_unit_flows_$(mode).csv.gz"), DataFrame(result.unit_flows, :auto), header=false, compress=true)
+    open(joinpath(folder, "$(save_name)_utility_$(mode).json"), "w") do f
+        JSON.print(f, Dict("utility" => result.utility))
+    end
     @info "Results saved to '$(folder)'."
 end
 
-function save_result(result::DerivativeCalculationResult, experiment, mode)
+function save_result(result::UtilityDerivativeCalculationResult, experiment, mode)
     @info "Saving results ..."
 
     folder = output_folder(experiment)
@@ -124,7 +166,7 @@ function save_result(result::DerivativeCalculationResult, experiment, mode)
 
     util_so_cross_syn_edge = sum(result.utility_so_cross_syn_estimation, dims=2)
 
-    open(joinpath(folder, "$(save_name)_edge_mapping_deriv_$(mode).json"), "w") do f
+    open(joinpath(folder, "$(save_name)_edge_mapping_utility_deriv_$(mode).json"), "w") do f
         JSON.print(f, result.id2edge)
     end
     open(joinpath(folder, "$(save_name)_util_change_fo_$(mode).json"), "w") do f
@@ -136,6 +178,25 @@ function save_result(result::DerivativeCalculationResult, experiment, mode)
     CSV.write(joinpath(folder, "$(save_name)_util_change_so_cross_syn_$(mode).csv.gz"), DataFrame(result.utility_so_cross_syn_estimation, :auto), header=false, compress=true)
     open(joinpath(folder, "$(save_name)_util_change_so_cross_syn_edge_$(mode).json"), "w") do f
         JSON.print(f, Dict(v => util_so_cross_syn_edge[k] for (k, v) in result.id2edge if abs(util_so_cross_syn_edge[k]) > 0.0))
+    end
+    @info "Results saved to '$(folder)'."
+end
+
+function save_result(result::FlowDerivativeCalculationResult, experiment, mode)
+    @info "Saving results ..."
+
+    folder = output_folder(experiment)
+    save_name = experiment.save
+
+    mkpath(folder)
+
+    open(joinpath(folder, "$(save_name)_edge_mapping_flow_deriv_$(mode).json"), "w") do f
+        JSON.print(f, result.id2edge)
+    end
+    CSV.write(joinpath(folder, "$(save_name)_flow_deriv_fo_$(mode).csv.gz"), DataFrame(result.flows_fo_der, :auto), header=false, compress=true)
+    inds_so = findall(abs.(result.flows_so_der) .> 0)
+    open(joinpath(folder, "$(save_name)_flow_deriv_so_$(mode).json"), "w") do f
+        JSON.print(f, Dict(Tuple(idx) => result.flows_so_der[idx] for idx in inds_so))
     end
     @info "Results saved to '$(folder)'."
 end
