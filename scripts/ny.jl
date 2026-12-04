@@ -11,9 +11,6 @@ save_name = "ny"
 
 mode = "base" # "base" "now" "opt"
 
-bb_modes = ["fo", "syn", "util"]
-bb_lens = [22, 50, 75, 110, 150, 190]
-
 indir = datadir("input", load_name)
 
 cut_off_flow = 1e-4
@@ -58,35 +55,3 @@ start_time = now()
 result = flows_and_utility_derivatives(fg, trips; tol_flow=cut_off_flow, tol_der=cut_off_der, starttime=start_time)
 save_result(result, experiment, mode)
 @info "Flow and derivative calculation finisehd after $(canonicalize(round(now()-start_time, Dates.Second(1)))) for mode $mode."
-
-for bb_mode in bb_modes
-    for bb_len in bb_lens
-        GC.gc()
-        
-        experiment_file_bb = joinpath(indir, "$(save_name)_algorithm_params_bb_$(bb_mode)_$(bb_len).json")
-        experiment_bb = Experiment(
-            save_name*"_bb_$(bb_mode)_$(bb_len)",
-            ["input", load_name, "$(load_name)_bb_$(bb_mode)_$(bb_len).graphml"],
-            ["input", load_name, "$(load_name)_demand.json"],
-            ["output", save_name, "bb_$(bb_mode)_$(bb_len)"],
-            ["logs", "$(save_name)_bb_$(bb_mode)_$(bb_len).log"],
-            cut_off_flow,
-            cut_off_der,
-            "now",
-            base_utility_rate,
-            st_utility_rate,
-            bp_modifiers,
-            slope_utility_rate,
-            bp_utility_changes,
-            )
-        save_experiment(experiment_file_bb, experiment_bb)
-
-        fg_bb, trips_bb, _ = load_and_transform_bpn_data(experiment_file_bb)
-
-        start_time_bb = now()
-        @info "Flow and derivative calculation started using $(Threads.nthreads()) threads for $(bb_mode) back bone with length $(bb_len)."
-        result_bb = flows(fg_bb, trips_bb; tol_flow=cut_off_flow, starttime=start_time_bb)
-        save_result(result_bb, experiment_bb, "now")
-        @info "Flow and derivative calculation finisehd after $(canonicalize(round(now()-start_time_bb, Dates.Second(1)))) for $(bb_mode) back bone with length $(bb_len)."
-    end
-end

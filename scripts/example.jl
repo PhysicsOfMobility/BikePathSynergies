@@ -50,7 +50,7 @@ for mode in modes
     @info "Flow and derivative calculation started using $(Threads.nthreads()) threads for mode $mode."
 
     result = flows_and_derivatives(fg, trips; tol_flow=cut_off_flow, tol_der=cut_off_der, starttime=start_time)
-    #save_result(result, experiment, mode)
+    save_result(result, experiment, mode)
 
     @info "Flow and derivative calculation finisehd after $(canonicalize(round(now()-start_time, Dates.Second(1)))) for mode $mode."
 end
@@ -58,7 +58,7 @@ end
 delta_u_range = -2.2:0.05:1.95
 
 for (idx, du) in enumerate(delta_u_range)
-    save_name_idx = "$(load_name)_$(idx)"
+    save_name_idx = "$(load_name)_sweep_$(idx)"
 
     for mode_idx in modes
         GC.gc()
@@ -94,7 +94,7 @@ for (idx, du) in enumerate(delta_u_range)
         @info "Flow and derivative calculation started using $(Threads.nthreads()) threads for mode $mode_idx."
 
         result_idx = flows_and_derivatives(fg_idx, trips_idx; tol_flow=cut_off_flow, tol_der=cut_off_der, starttime=start_time)
-        #save_result(result_idx, experiment_idx, mode_idx)
+        save_result(result_idx, experiment_idx, mode_idx)
 
         @info "Flow and derivative calculation finisehd after $(canonicalize(round(now()-start_time, Dates.Second(1)))) for mode $mode_idx."
     end
