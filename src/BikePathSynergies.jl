@@ -33,7 +33,6 @@ export utility, flow_conservation, utility_rate
 
 include("toy_graph.jl")
 export toy_graph, toy_graph_var1, toy_graph_var2, grid_flow_graph, braess_flow_graph, to_flowgraph
-export malte_ex1, malte_ex2, malte_ex3, malte_ex4
 export two_loop_graph, three_edge_graph, synergy_graph
 
 include("solver.jl")

@@ -57,66 +57,6 @@ function to_flowgraph(g, u=(e) -> -1.0)
     return FlowGraph(lengths, utility_rates, A)
 end
 
-function malte_ex1()
-    lens = ones(4)
-    utils = [-1.1, -1, -1, -1]
-    incidence_matrix = spzeros(3, 4)
-    incidence_matrix[1, 1] = -1
-    incidence_matrix[1, 2] = -1
-    incidence_matrix[2, 3] = -1
-    incidence_matrix[2, 4] = -1
-
-    incidence_matrix[2, 1] = 1
-    incidence_matrix[2, 2] = 1
-    incidence_matrix[3, 3] = 1
-    incidence_matrix[3, 4] = 1
-    FlowGraph(lens, utils, incidence_matrix)
-end
-
-function malte_ex2()
-    lens = [1, 1, 1, 1, 1 / 10, 1 / 10]
-    utils = [-1.1, -1, -1, -1, 0, 0]
-    incidence_matrix = spzeros(4, 6)
-
-    incidence_matrix[1, 1] = -1
-    incidence_matrix[1, 2] = -1
-    incidence_matrix[2, 3] = -1
-    incidence_matrix[3, 4] = -1
-    incidence_matrix[2, 5] = -1
-    incidence_matrix[3, 6] = -1
-
-    incidence_matrix[2, 1] = 1
-    incidence_matrix[3, 2] = 1
-    incidence_matrix[4, 3] = 1
-    incidence_matrix[4, 4] = 1
-    incidence_matrix[3, 5] = 1
-    incidence_matrix[2, 6] = 1
-    FlowGraph(lens, utils, incidence_matrix)
-end
-
-function malte_ex3()
-    lens = [1, 1, 1, 1]
-    utils = [-1.1, -1, -1, -1]
-    incidence_matrix = spzeros(2, 4)
-    for i in 1:3
-        incidence_matrix[1, i] = -1
-        incidence_matrix[2, i] = 1
-    end
-    incidence_matrix[1, 4] = 1
-    incidence_matrix[2, 4] = -1
-    return FlowGraph(lens, utils, incidence_matrix)
-end
-function malte_ex4()
-    lens = [1, 1, 1]
-    utils = [-1.1, -1, -1]
-    incidence_matrix = spzeros(2, 3)
-    for i in 1:3
-        incidence_matrix[1, i] = -1
-        incidence_matrix[2, i] = 1
-    end
-    return FlowGraph(lens, utils, incidence_matrix)
-end
-
 function two_loop_graph()
     lens = [0.5, 1, 0.5, 1, 0.5, 1, 0.5, 10]
     utils = [-1.1, -1, -1, -1, -1, -1, -1, -1]
