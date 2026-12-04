@@ -4,21 +4,26 @@ using DocStringExtensions
 include("docstrings.jl")
 
 using DrWatson
+using CSV
+using DataFrames
+using Dates
+using EzXML
 using Graphs, SimpleWeightedGraphs
-using SparseArrays
-using JuMP
 using Ipopt
-using BikePathNet
 using IterTools
+using JSON
+using JuMP
 using LinearAlgebra
 using LoggingExtras
-using Dates
-using CSV
-using JSON
-using DataFrames
+using SparseArrays
+using Serde
 
 include("logging.jl")
 export setup_logger
+
+include("experiment.jl")
+export Experiment, save_experiment, load_experiment
+export graph_file, trips_file, output_file, log_file
 
 include("types.jl")
 export FlowGraph, UndirectedFlowGraph
@@ -35,7 +40,7 @@ include("solver.jl")
 export setup_problem, solve_problem!, get_od_flow
 
 include("bpn_integration.jl")
-export bpn2flow, set_utility_rates!, create_experiment_file
+export load_graph, load_trips, bpn2flow, set_utility_rates!
 
 include("derivatives.jl")
 export oriented_cycle_matrix, edge_derivatives, second_edge_derivatives, pad_derivatives_to_original_size

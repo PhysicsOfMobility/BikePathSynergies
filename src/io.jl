@@ -1,41 +1,29 @@
 """
-Loads and sets up graph and trips from the location in the given BikePathNet experiment file `file`.
-Transforms this data into format used by the BikePathSynergies package.
+Loads and sets up graph and trips from the location in the given experiment file `file`.
+Transforms this data from BikePathNet into format used by the BikePathSynergies package.
 
 Returns flow graph and vector of trips.
 """
 function load_and_transform_bpn_data(file)
-    experiment_config = BikePathNet.load_experiment(file)
+    experiment_config = load_experiment(file)
 
-    if !isnothing(BikePathNet.log_file(experiment_config))
-        mkpath(dirname(BikePathNet.log_file(experiment_config)))
-        setup_logger(BikePathNet.log_file(experiment_config), experiment_config.save)
+    if !isnothing(log_file(experiment_config))
+        mkpath(dirname(log_file(experiment_config)))
+        setup_logger(log_file(experiment_config), experiment_config.save)
     else
         setup_logger(experiment_config.save)
     end
 
-    setup_logger(BikePathNet.log_file(experiment_config), experiment_config.save)
+    setup_logger(log_file(experiment_config), experiment_config.save)
 
-    g_bpn = BikePathNet.load_graph(experiment_config)
-    if experiment_config.algorithm_config.use_bike_highways
-        for ((origin, destination), edge) in g_bpn.edges
-            edge.street_type = :superhighway
-        end
-    end
-
-    cyclist = experiment_config.cyclists[1]
-    base_utility_rate = cyclist.speed
-    st_utility_rates = cyclist.car_penalty
-    bp_modifiers = cyclist.edge_time_penalty
-    bp_utility_change = cyclist.intersection_penalty
-    slope_utility_rate = (slope=collect(keys(cyclist.slope_penalty))[1], rate=get(cyclist.slope_penalty, collect(keys(cyclist.slope_penalty))[1], 0.0))
+    g_bpn = load_graph(graph_file(experiment_config))
+    prepare_graph!(g_bpn, experiment_config.mode)
 
     fg = bpn2flow(g_bpn)
-    fg = set_utility_rates!(fg, g_bpn, base_utility_rate, st_utility_rates, bp_modifiers, bp_utility_change, slope_utility_rate)
+    fg = set_utility_rates!(fg, g_bpn, experiment_config.base_utility_rate, experiment_config.utility_modifiers_street_type, experiment_config.utility_modifiers_bike_path, experiment_config.utility_modifiers_slope, experiment_config.bike_path_utility_changes)
     @info "Loaded graph with $(nv(fg)) nodes and $(ne(fg)) edges."
 
-    trips = BikePathNet.load_trips(experiment_config)
-    trips = vcat([trip_v for (_, trip_v) in trips]...)
+    trips = load_trips(trips_file(experiment_config))
     @info "Loaded $(length(trips)) unique trips between $(length(unique([station for trip in trips for station in [trip.origin, trip.destination]]))) stations."
 
     return fg, trips, g_bpn
@@ -201,4 +189,4 @@ function save_result(result::FlowDerivativeCalculationResult, experiment, mode)
     @info "Results saved to '$(folder)'."
 end
 
-output_folder(experiment::BikePathNet.Experiment) = datadir(experiment.output_file[1:end-1]...)
+output_folder(experiment::Experiment) = datadir(experiment.output_file[1:end-1]...)
